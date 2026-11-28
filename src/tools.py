@@ -1,25 +1,45 @@
 def filterTeam(df, team):
 
-    import numpy as np
-    import pandas as pd
+    """Select a team's matches and convert them to a team-centric format.
 
-    """Select all matches played by a given team.
-
-    Returns every row where the team appears as either the home team
-    or the away team.
+    Keeps every match where the team played, home or away, and rewrites the
+    Home/Away columns from the team's own point of view. The full-time result
+    is converted from H/D/A to W/D/L for that team.
 
     Args:
-        df (pandas.DataFrame): Match data. Must contain the columns
-            'HomeTeam' and 'AwayTeam'.
+        df (pandas.DataFrame): Raw match data. Must contain the columns
+            'MatchDate', 'HomeTeam', 'AwayTeam', 'HomeElo', 'AwayElo',
+            'Form3Home', 'Form3Away', 'Form5Home', 'Form5Away', 'HTHome',
+            'HTAway', 'OddHome', 'OddDraw', 'OddAway' and 'FTResult'
+            ('H', 'D' or 'A').
         team (str): Team name, spelled exactly as in the data
+            (for example "Aston Villa").
 
     Returns:
-        pandas.DataFrame: A new dataframe containing only the matches
-        where the team played.
+        pandas.DataFrame: A team-centric view of the matches, with the following columns:
+
+        - Date: match date (from 'MatchDate').
+        - isHome: 1 if the team played at home, 0 if away.
+        - TeamElo: Elo rating of the team.
+        - OpponentElo: Elo rating of the opponent.
+        - Form3Team: Team form over the last 3 matches.
+        - Form3Opponent: Opponent form over the last 3 matches.
+        - Form5Team: Team form over the last 5 matches.
+        - Form5Opponent: Opponent form over the last 5 matches.
+        - HTTeam: half-time goals for the team
+        - HTOpponent: half-time goals for the opponent.
+        - OddTeam: bookmaker odds for a win by the team.
+        - OddOpponent: bookmaker odds for a win by the opponent.
+        - OddDraw: bookmaker odds for a draw.
+        - Result: 'W' (win), 'D' (draw) or 'L' (loss) for the team.
 
     Example:
         >>> villa = filterTeam(df, "Aston Villa")
     """
+
+    import numpy as np
+    import pandas as pd
+
     filtered = df.loc[(df['HomeTeam']==team) | (df['AwayTeam']==team)].copy()
 
     home = filtered['HomeTeam'] == team
