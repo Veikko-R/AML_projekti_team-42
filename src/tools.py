@@ -81,6 +81,9 @@ def split(df, cutoff_date):
 
     Returns:
         tuple: (train, test), both pandas.DataFrames.
+
+    Example:
+        >>> train, test = split(VillaGames, "2023-07-01")
     """
 
     train = df[df['Date'] < cutoff_date].copy()
