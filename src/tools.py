@@ -1,3 +1,6 @@
+import numpy as np
+import pandas as pd
+
 def filterTeam(df, team):
 
     """Select a team's matches and convert them to a team-centric format.
@@ -37,9 +40,6 @@ def filterTeam(df, team):
         >>> villa = filterTeam(df, "Aston Villa")
     """
 
-    import numpy as np
-    import pandas as pd
-
     filtered = df.loc[(df['HomeTeam']==team) | (df['AwayTeam']==team)].copy()
 
     home = filtered['HomeTeam'] == team
@@ -49,7 +49,7 @@ def filterTeam(df, team):
     result = np.where(home, as_home, as_away)
 
     processed = pd.DataFrame({
-        'Date':          filtered['MatchDate'].to_numpy(),
+        'Date':          pd.to_datetime(filtered['MatchDate']).to_numpy(),
         'isHome':        home.astype(int).to_numpy(),
         'TeamElo':       np.where(home, filtered['HomeElo'],   filtered['AwayElo']),
         'OpponentElo':   np.where(home, filtered['AwayElo'],   filtered['HomeElo']),
@@ -66,3 +66,24 @@ def filterTeam(df, team):
     })
 
     return processed
+
+
+def split(df, cutoff_date):
+
+    """Split a match dataframe into training and test sets by date.
+
+    Matches before the cutoff date go to the training set, and matches on or
+    after it go to the test set. The rows are not shuffled.
+
+    Args:
+        df (pandas.DataFrame): Data with a datetime 'Date' column.
+        cutoff_date (str): Cutoff date such as "2022-07-01".
+
+    Returns:
+        tuple: (train, test), both pandas.DataFrames.
+    """
+
+    train = df[df['Date'] < cutoff_date].copy()
+    test = df[df['Date'] >= cutoff_date].copy()
+
+    return train, test
